@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vert:#22E36B; --vert2:#14B851; --noir:#0A0A0A; --carte:#151515; --ligne:#2A2A2A;
+    --blanc:#FFFFFF; --gris:#9A9A9A; --rouge:#FF4D4D;
+    --titre:'Anton', Impact, 'Arial Narrow', sans-serif;
+    --texte:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--noir); color:var(--blanc); font-family:var(--texte); font-size:16px; }
+  button, input, select { font-family:inherit; font-size:16px; }
+  button { cursor:pointer; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 110px; }
+  .mut { color:var(--gris); font-size:14px; }
+  .center { text-align:center; }
+
+  /* ---------- Accueil ---------- */
+  .home { min-height:100vh; position:relative; overflow:hidden; display:flex; flex-direction:column;
+          justify-content:flex-end; padding:28px 22px 34px; max-width:560px; margin:0 auto; }
+  .home svg.saut { position:absolute; top:0; left:0; width:100%; height:62%; }
+  .home .marque { font-family:var(--titre); font-size:118px; line-height:.86; color:var(--vert); letter-spacing:1px; margin:0; position:relative; }
+  .home .sous { font-family:var(--titre); font-size:44px; line-height:1; color:transparent;
+                -webkit-text-stroke:1.4px var(--blanc); letter-spacing:2px; margin:4px 0 10px; position:relative; }
+  .home .accroche { color:#cfcfcf; margin:0 0 26px; font-size:15px; position:relative; }
+  .tuile { position:relative; display:flex; align-items:center; justify-content:space-between; width:100%;
+           padding:20px 20px; margin-bottom:12px; border-radius:18px; border:1.5px solid var(--blanc);
+           background:transparent; color:var(--blanc); text-align:left; text-decoration:none; }
+  .tuile b { display:block; font-family:var(--titre); font-size:26px; font-weight:400; letter-spacing:.5px; text-transform:uppercase; }
+  .tuile span { font-size:13px; opacity:.75; }
+  .tuile i { font-style:normal; font-size:26px; }
+  .tuile.plein { background:var(--vert); border-color:var(--vert); color:var(--noir); }
+  .tuile.plein span { opacity:.8; }
+  .tuile.discret { border-color:var(--ligne); padding:15px 20px; }
+  .tuile.discret b { font-size:19px; }
+
+  /* ---------- Barre du haut ---------- */
+  .barre { position:sticky; top:0; z-index:5; background:var(--noir); border-bottom:1px solid var(--ligne);
+           display:flex; align-items:center; gap:10px; padding:12px 16px; }
+  .barre .logo { font-family:var(--titre); color:var(--vert); font-size:26px; line-height:1; }
+  .barre .ctx { flex:1; min-width:0; font-size:13px; color:var(--gris); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .barre .ctx b { color:var(--blanc); display:block; font-size:15px; }
+  .btn-l { background:none; border:1px solid var(--ligne); color:var(--blanc); border-radius:10px; padding:8px 12px; font-size:14px; }
+
+  h1.t { font-family:var(--titre); font-weight:400; font-size:34px; letter-spacing:.5px; text-transform:uppercase; margin:8px 0 4px; }
+  h2.t { font-family:var(--titre); font-weight:400; font-size:22px; letter-spacing:.5px; text-transform:uppercase; margin:22px 0 10px; }
+  h2.t em { font-style:normal; color:var(--vert); }
+
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .carte.clic { display:block; width:100%; text-align:left; color:var(--blanc); }
+  .carte.clic:active { border-color:var(--vert); }
+  .ligne-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+
+  label.l { display:block; font-size:13px; font-weight:600; color:var(--gris); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.6px; }
+  input.c, select.c { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--ligne);
+                      background:#0E0E0E; color:var(--blanc); outline:none; }
+  input.c:focus, select.c:focus { border-color:var(--vert); }
+  input[type=date].c { color-scheme:dark; }
+  .grille2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fig { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .fig .n { width:30px; height:30px; flex:none; border-radius:50%; background:var(--vert); color:var(--noir);
+            display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; }
+
+  .bp { width:100%; padding:17px; border:0; border-radius:14px; background:var(--vert); color:var(--noir);
+        font-weight:800; font-size:17px; letter-spacing:.3px; }
+  .bp:disabled { opacity:.35; }
+  .bs { width:100%; padding:14px; border-radius:14px; background:transparent; color:var(--blanc);
+        border:1.5px solid var(--ligne); font-weight:700; margin-top:10px; }
+  .bs.rouge { color:var(--rouge); border-color:#4a2222; }
+  .bs.arme { background:var(--vert)!important; color:var(--noir)!important; }
+  .bs.vert { border-color:var(--vert); color:var(--vert); }
+  .bs.rouge.arme { background:var(--rouge); color:var(--blanc); border-color:var(--rouge); }
+  .bas { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+         background:linear-gradient(transparent, var(--noir) 30%); }
+  .bas > div { max-width:560px; margin:0 auto; }
+
+  .pill { display:inline-block; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .p-avenir { background:#2b2b2b; color:#ddd; }
+  .p-encours { background:var(--vert); color:var(--noir); }
+  .p-terminee, .p-absent { background:transparent; color:var(--gris); border:1px solid var(--ligne); }
+  .p-tardif { background:#2a2410; color:#f3c14b; }
+
+  /* ---------- Navigation juge ---------- */
+  .nav { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; margin:2px 0 12px; }
+  .nav button { background:#0E0E0E; border:1px solid var(--ligne); color:var(--blanc); border-radius:11px; padding:10px 13px; font-weight:700; font-size:15px; }
+  .nav button:disabled { opacity:.3; }
+  .nav .mil { text-align:center; }
+  .nav .mil button { width:100%; }
+  .recap { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:10px 0 4px; font-size:15px; }
+  .recap b { color:var(--vert); text-align:right; }
+  .liste-j .ath { cursor:pointer; }
+  .liste-j .ath.cur { background:#0F2A18; margin:0 -16px; padding:12px 16px; }
+  .etat-ico { flex:none; font-size:13px; font-weight:800; padding:4px 8px; border-radius:8px; background:#0E0E0E; border:1px solid var(--ligne); }
+  .etat-ico.ok { background:var(--vert); color:var(--noir); border-color:var(--vert); }
+
+  /* ---------- Chronomètre ---------- */
+  .cadran { font-family:var(--texte); font-weight:800; font-size:76px; text-align:center; margin:22px 0 18px;
+            font-variant-numeric:tabular-nums; letter-spacing:-2px; }
+  .bstart { width:100%; padding:34px 10px; border:0; border-radius:22px; background:var(--vert); color:var(--noir);
+            font-family:var(--titre); font-size:38px; letter-spacing:1px; }
+  .bstart.stop { background:var(--rouge); color:var(--blanc); }
+
+  /* ---------- Anecdotes ---------- */
+  .ane { margin:10px 0 4px; }
+  .ane-l { font-size:14px; background:#1d1a0e; border:1px solid #3a3215; color:#f2dc9b; border-radius:10px; padding:8px 11px; margin-bottom:6px; }
+  .ane-b { background:none; border:1px dashed var(--ligne); color:var(--gris); border-radius:10px; padding:9px 12px; font-size:14px; width:100%; text-align:left; }
+  textarea.c { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--vert); background:#0E0E0E; color:var(--blanc); font-family:inherit; font-size:16px; resize:vertical; outline:none; }
+  .sp-ane { margin-top:20px; background:#1d1a0e; border:1px solid #3a3215; border-radius:14px; padding:12px 16px; }
+  .sp-ane .phase { color:#f3c14b; }
+  .sp-ane p { margin:6px 0; font-size:20px; line-height:1.35; color:#f7e7b6; }
+
+  /* ---------- Speaker ---------- */
+  .live { display:inline-flex; align-items:center; gap:7px; font-weight:800; font-size:13px; letter-spacing:1px; color:var(--vert); }
+  .live::before { content:''; width:9px; height:9px; border-radius:50%; background:var(--vert); animation:pulse 1.4s infinite; }
+  .sp-nom { font-family:var(--titre); font-weight:400; text-transform:uppercase; line-height:.95; margin:10px 0 6px; }
+  .sp-nom .pr { display:block; font-size:44px; color:var(--vert); }
+  .sp-nom .nm { display:block; font-size:62px; }
+  .sp-info { font-size:20px; font-weight:700; color:#ddd; }
+  .sp-figs { list-style:none; padding:0; margin:18px 0 0; counter-reset:f; }
+  .sp-figs li { counter-increment:f; display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--ligne);
+                font-size:26px; font-weight:800; }
+  .sp-figs li::before { content:counter(f); width:38px; height:38px; flex:none; border-radius:50%; background:var(--vert); color:var(--noir);
+                        display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .sp-suiv { opacity:.85; }
+  .sp-suiv .sp-figs li { font-size:16px; padding:7px 0; }
+  .sp-suiv .sp-figs li::before { width:26px; height:26px; font-size:13px; }
+  @media (min-width:700px) { .sp-nom .nm { font-size:90px; } .sp-nom .pr { font-size:60px; } .sp-figs li { font-size:34px; } .wrap.large { max-width:900px; } }
+  .phase { display:inline-block; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+           color:var(--vert); margin-bottom:4px; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0E0E0E; padding:5px; border-radius:12px; border:1px solid var(--ligne); }
+  .seg button { padding:11px; border:0; border-radius:9px; background:transparent; color:var(--gris); font-weight:700; }
+  .seg button.on { background:var(--vert); color:var(--noir); }
+
+  /* ---------- Juge ---------- */
+  .etapes { display:flex; gap:8px; margin:6px 0 14px; }
+  .etapes div { flex:1; height:5px; border-radius:5px; background:var(--ligne); }
+  .etapes div.on { background:var(--vert); }
+  .athlete .nom { font-family:var(--titre); font-size:40px; line-height:1; text-transform:uppercase; margin:6px 0 4px; }
+  .athlete .nom small { display:block; font-size:24px; color:var(--vert); }
+  .crit { margin:18px 0; }
+  .crit .ttl { display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px; }
+  .crit .ttl span { color:var(--vert); font-family:var(--titre); font-size:22px; font-weight:400; line-height:1; }
+  .chips { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .chip { padding:13px 0; border-radius:11px; border:1px solid var(--ligne); background:#0E0E0E; color:var(--blanc); font-weight:700; font-size:17px; }
+  .chip.on { background:var(--vert); border-color:var(--vert); color:var(--noir); }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tags span { background:#0E0E0E; border:1px solid var(--ligne); border-radius:20px; padding:5px 10px; font-size:13px; }
+  .total { display:flex; align-items:baseline; justify-content:space-between; margin:6px 0 14px; }
+  .total b { font-family:var(--titre); font-size:46px; font-weight:400; color:var(--vert); line-height:1; }
+  .attente { text-align:center; padding:40px 18px; }
+  .attente .ico { width:84px; height:84px; margin:0 auto 18px; border-radius:50%; border:3px solid var(--vert);
+                  display:flex; align-items:center; justify-content:center; font-size:38px; }
+  .attente .ico.pulse { animation:pulse 1.6s ease-in-out infinite; }
+  .attente h1 { font-family:var(--titre); font-weight:400; font-size:30px; text-transform:uppercase; margin:0 0 8px; }
+  @keyframes pulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(.9); opacity:.55; } }
+  .points { display:flex; justify-content:center; gap:8px; margin:16px 0; }
+  .points i { width:14px; height:14px; border-radius:50%; background:var(--ligne); }
+  .points i.on { background:var(--vert); }
+
+  /* ---------- Inscriptions ---------- */
+  .ath { display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--ligne); align-items:flex-start; }
+  .ath:first-child { border-top:0; }
+  .ath .num { font-family:var(--titre); font-size:22px; color:var(--vert); width:30px; flex:none; line-height:1.1; }
+  .ath .inf { flex:1; min-width:0; }
+  .ath .inf b { text-transform:uppercase; }
+  .ath .act { display:flex; gap:6px; flex:none; }
+  .ath .act button { background:#0E0E0E; border:1px solid var(--ligne); color:var(--blanc); border-radius:9px; padding:7px 9px; font-size:13px; }
+  .ath .act button.arme { background:var(--rouge); border-color:var(--rouge); }
+  .ath.absent { opacity:.4; }
+  .bandeau { border-radius:14px; padding:14px 16px; margin:12px 0; background:#0F2A18; border:1px solid var(--vert2); font-size:14px; }
+
+  /* ---------- Résultats (thème clair, pour le site) ---------- */
+  .pub { background:#F6F7F5; color:var(--noir); min-height:100vh; }
+  .pub .wrap { padding-bottom:30px; }
+  .pub-tete { background:var(--noir); color:var(--blanc); padding:22px 16px 18px; }
+  .pub-tete > div { max-width:760px; margin:0 auto; display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  .pub-tete .marque { font-family:var(--titre); color:var(--vert); font-size:44px; line-height:.9; }
+  .pub-tete .lbl { font-family:var(--titre); font-size:22px; text-transform:uppercase; letter-spacing:1px; }
+  .direct { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; letter-spacing:1px; color:var(--vert); }
+  .direct::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--vert); animation:pulse 1.4s infinite; }
+  .pub .wrap { max-width:760px; }
+  .onglets { display:flex; gap:8px; overflow-x:auto; padding:14px 0 4px; scrollbar-width:none; }
+  .onglets button { flex:none; border:1.5px solid #d9dbd6; background:var(--blanc); color:var(--noir); border-radius:22px;
+                    padding:9px 14px; font-size:14px; font-weight:600; }
+  .onglets button.on { background:var(--noir); border-color:var(--noir); color:var(--blanc); }
+  .onglets button small { color:var(--vert2); font-weight:800; margin-left:4px; }
+  .pub h2.ep { font-family:var(--titre); font-weight:400; font-size:30px; text-transform:uppercase; margin:16px 0 2px; }
+  .cat { background:var(--blanc); border-radius:16px; padding:6px 16px 10px; margin:14px 0; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .cat h3 { font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--vert2); margin:12px 0 4px; }
+  .rg { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid #eef0ec; }
+  .rg:first-of-type { border-top:0; }
+  .rg .r { width:34px; height:34px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
+           font-weight:800; background:#eef0ec; }
+  .rg.top1 .r { background:var(--vert); color:var(--noir); }
+  .rg.top2 .r, .rg.top3 .r { background:var(--noir); color:var(--blanc); }
+  .rg .q { flex:1; min-width:0; }
+  .rg .q b { text-transform:uppercase; }
+  .rg .s { font-family:var(--titre); font-size:24px; }
+  .rg .s small { font-family:var(--texte); font-size:12px; color:#888; margin-left:2px; }
+
+  body::before { content:''; position:fixed; top:0; left:0; height:3px; width:0; background:var(--vert); z-index:30; opacity:0; transition:opacity .2s; }
+  body.busy::before { opacity:1; animation:charge 1.1s ease-in-out infinite; }
+  @keyframes charge { 0% { left:0; width:0; } 50% { left:20%; width:60%; } 100% { left:100%; width:0; } }
+  body.busy .bp, body.busy .bs { opacity:.55; pointer-events:none; }
+  .toast { position:fixed; left:50%; top:14px; transform:translateX(-50%); background:var(--rouge); color:#fff;
+           padding:12px 16px; border-radius:12px; font-size:14px; font-weight:600; max-width:90%; z-index:20; box-shadow:0 6px 20px rgba(0,0,0,.4); }
+  .toast.ok { background:var(--vert); color:var(--noir); }
+  .vide { padding:30px 10px; text-align:center; color:var(--gris); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<datalist id="dlFig"></datalist>
+<script>
+const MODE = '<?= mode ?>';
+const S = { params:null, poll:null };
+const app = document.getElementById('app');
+
+/* ---------- Utilitaires ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+let enCours = 0;
+function occupe(d) {
+  enCours = Math.max(0, enCours + d);
+  document.body.classList.toggle('busy', enCours > 0);
+}
+// Appel au serveur avec barre de chargement (actions de l'utilisateur)
+function srv(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  occupe(1);
+  return new Promise((ok, ko) => google.script.run
+    .withSuccessHandler(r => { occupe(-1); ok(r); })
+    .withFailureHandler(e => { occupe(-1); ko(e); })[fn].apply(null, args));
+}
+// Appel silencieux (rafraîchissements automatiques)
+function srvQ(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null, args));
+}
+function toast(msg, ok) {
+  const t = document.createElement('div'); t.className = 'toast' + (ok ? ' ok' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+function erreur(e) {
+  const m = (e && e.message) || String(e);
+  if (/Code d'accès/.test(m)) { ['juge', 'inscriptions', 'speaker'].forEach(r => lsSet('bam_code_' + r, null)); stopPoll(); setTimeout(vAccueil, 50); }
+  toast(m);
+}
+function aujourdhui() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function dateFr(s) { if (!s) return ''; const p = s.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
+function stopPoll() { if (S.poll) clearInterval(S.poll); S.poll = null; }
+function setDatalist(id, liste) {
+  let d = document.getElementById(id);
+  if (!d) { d = document.createElement('datalist'); d.id = id; document.body.appendChild(d); }
+  d.innerHTML = (liste || []).map(x => '<option value="' + esc(x) + '">').join('');
+}
+const CLS = { 'À venir': 'avenir', 'En cours': 'encours', 'Terminée': 'terminee' };
+const pill = st => '<span class="pill p-' + (CLS[st] || 'avenir') + '">' + esc(st) + '</span>';
+const fmtT = s => { if (s == null || isNaN(s)) return '–'; const m = Math.floor(s / 60), r = s - m * 60;
+  return (m ? m + ':' + (r < 10 ? '0' : '') : '') + r.toFixed(2).replace('.', ',') + (m ? '' : ' s'); };
+const estChrono = ep => ep && ep.type === 'Chrono';
+const sexeCourt = s => s === 'Fille' ? 'F' : s === 'Garçon' ? 'G' : '';
+const infosAth = a => [a.categorie, a.sexe, a.age ? a.age + ' ans' : ''].filter(x => x).map(esc).join(' · ');
+// Bouton à double appui (évite les fenêtres de confirmation du navigateur)
+const armes = {};
+function deuxFois(cle, el, libelle, action) {
+  if (armes[cle]) { delete armes[cle]; action(); return; }
+  armes[cle] = true; el.classList.add('arme'); el.textContent = libelle;
+  setTimeout(() => { if (armes[cle]) { delete armes[cle]; el.classList.remove('arme'); el.textContent = el.dataset.l; } }, 3500);
+}
+function barre(ctxTitre, ctxSous, retour) {
+  return '<div class="barre"><div class="logo">BAM</div><div class="ctx"><b>' + esc(ctxTitre) + '</b>' + esc(ctxSous || '') + '</div>'
+    + '<button class="btn-l" onclick="' + (retour || 'vAccueil()') + '">' + (retour ? '← Retour' : 'Accueil') + '</button></div>';
+}
+
+/* =============================================================
+ * ACCUEIL
+ * ============================================================= */
+function vAccueil() {
+  stopPoll();
+  app.innerHTML = '<div class="home">'
+    + '<svg class="saut" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    +   '<path d="M-20 270 Q 90 -40 200 250 Q 300 10 420 230" fill="none" stroke="#22E36B" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>'
+    +   '<path d="M-20 290 Q 120 60 230 280" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 9" stroke-linecap="round" opacity=".25"/>'
+    +   '<circle cx="292" cy="66" r="13" fill="#22E36B"/>'
+    +   '<line x1="140" y1="292" x2="260" y2="292" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".5"/>'
+    + '</svg>'
+    + '<h1 class="marque">BAM</h1>'
+    + '<div class="sous">COMPÉTITION</div>'
+    + '<p class="accroche">Notation en direct du trampoline park</p>'
+    + '<button class="tuile plein" onclick="entrer(\'juge\')"><div><b>Je suis juge</b><span>Valider les figures et noter les passages</span></div><i>→</i></button>'
+    + '<button class="tuile" onclick="entrer(\'inscriptions\')"><div><b>Je gère les inscriptions</b><span>Épreuves, athlètes, figures annoncées</span></div><i>→</i></button>'
+    + '<button class="tuile" onclick="entrer(\'speaker\')"><div><b>Je suis speaker</b><span>L\'athlète en piste et ses figures, en direct</span></div><i>→</i></button>'
+    + '<button class="tuile discret" onclick="vResultats()"><div><b>Résultats en direct</b></div><i>→</i></button>'
+    + '</div>';
+}
+
+const ESPACES = { juge: 'Espace juge', inscriptions: 'Espace inscriptions', speaker: 'Espace speaker' };
+function apresConnexion(role) { role === 'juge' ? vJugeId() : role === 'speaker' ? vChoixEpreuve('speaker') : vInscListe(); }
+
+function entrer(role) {
+  const code = lsGet('bam_code_' + role);
+  if (!code) return vCode(role);
+  apresConnexion(role);   // code déjà validé sur ce téléphone : on entre directement
+}
+
+function vCode(role) {
+  stopPoll();
+  app.innerHTML = barre(ESPACES[role], 'Accès protégé')
+    + '<div class="wrap"><h1 class="t">Code d\'accès</h1><p class="mut">Le code est donné par l\'organisation.</p>'
+    + '<input class="c" id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="font-size:22px;letter-spacing:6px;text-align:center;margin:14px 0">'
+    + '<button class="bp" id="ok">Entrer</button></div>';
+  const go = () => {
+    const code = document.getElementById('code').value.trim();
+    srv('connexion', role, code).then(p => {
+      lsSet('bam_code_' + role, code); S.params = p; setDatalist('dlFig', p.figures); apresConnexion(role);
+    }).catch(erreur);
+  };
+  document.getElementById('ok').onclick = go;
+  document.getElementById('code').onkeydown = e => { if (e.key === 'Enter') go(); };
+  document.getElementById('code').focus();
+}
+
+function carteEpreuve(e, onclick) {
+  return '<button class="carte clic" onclick="' + onclick + '"><div class="ligne-h"><div>'
+    + '<div class="phase">' + (e.phase === 'Unique' ? '' : esc(e.phase)) + (estChrono(e) ? (e.phase === 'Unique' ? '' : ' · ') + '⏱ Chrono' : '') + '&nbsp;</div>'
+    + '<div style="font-weight:800;font-size:18px">' + esc(e.epreuve) + '</div>'
+    + '<div class="mut">' + esc(e.evenement) + ' · ' + dateFr(e.date) + ' · ' + e.nbInscrits + ' inscrit' + (e.nbInscrits > 1 ? 's' : '') + '</div>'
+    + '</div>' + pill(e.statut) + '</div></button>';
+}
+
+// Liste des épreuves pour le juge ou le speaker
+function vChoixEpreuve(role) {
+  stopPoll();
+  const titre = role === 'juge' ? ESPACES.juge : ESPACES.speaker, sous = role === 'juge' ? nomJuge() : 'Choisir l\'épreuve';
+  const retour = role === 'juge' ? 'vJugeId()' : null;
+  srv('listeEpreuves').then(l => {
+    const ouvrir = id => (role === 'juge' ? "vJuge('" : "vSpeaker('") + id + "')";
+    const actives = l.filter(e => e.statut !== 'Terminée'), finies = l.filter(e => e.statut === 'Terminée');
+    let h = barre(titre, sous, retour) + '<div class="wrap"><h1 class="t">Choisir l\'épreuve</h1>';
+    if (!l.length) h += '<div class="vide">Aucune épreuve créée pour le moment.</div>';
+    actives.forEach(e => { h += carteEpreuve(e, ouvrir(e.id)); });
+    if (finies.length) { h += '<h2 class="t">Terminées</h2>'; finies.forEach(e => { h += carteEpreuve(e, ouvrir(e.id)); }); }
+    app.innerHTML = h + '</div>';
+  }).catch(erreur);
+}
+
+/* =============================================================
+ * JUGE
+ * ============================================================= */
+function vJugeId() {
+  stopPoll();
+  const j = lsGet('bam_juge') || {};
+  app.innerHTML = barre(ESPACES.juge, 'Identification')
+    + '<div class="wrap"><h1 class="t">Qui juge ?</h1>'
+    + '<div class="grille2"><div><label class="l">Prénom</label><input class="c" id="jp" value="' + esc(j.prenom) + '" autocomplete="given-name"></div>'
+    + '<div><label class="l">Nom</label><input class="c" id="jn" value="' + esc(j.nom) + '" autocomplete="family-name"></div></div>'
+    + '<label class="l">Date</label><input class="c" type="date" id="jd" value="' + aujourdhui() + '">'
+    + '<div style="margin-top:20px"><button class="bp" id="ok">Continuer</button></div></div>';
+  document.getElementById('ok').onclick = () => {
+    const v = { prenom: document.getElementById('jp').value.trim(), nom: document.getElementById('jn').value.trim(),
+                date: document.getElementById('jd').value };
+    if (!v.prenom || !v.nom) return toast('Indique ton prénom et ton nom.');
+    lsSet('bam_juge', v); vChoixEpreuve('juge');
+  };
+}
+function nomJuge() { const j = lsGet('bam_juge') || {}; return (j.prenom || '') + ' ' + (j.nom || ''); }
+const codeJ = () => lsGet('bam_code_juge');
+
+function vJuge(epId) {
+  stopPoll();
+  Object.assign(S, { jEp: epId, jListe: null, jCur: null, jCle: null, etape: 1, figs: [], choix: {}, sale: false,
+                     envoi: false, attendre: false, vueListe: false });
+  occupe(1); let premier = true;
+  const charger = () => {
+    if (S.envoi) return;
+    srvQ('etatJuge', codeJ(), epId, nomJuge(), S.jCur).then(e => { if (premier) { premier = false; occupe(-1); } majJuge(e); })
+      .catch(e => { if (premier) { premier = false; occupe(-1); } erreur(e); if (/Code/.test(e.message)) { stopPoll(); vAccueil(); } });
+  };
+  charger(); S.poll = setInterval(charger, 3000);
+}
+
+const athCur = () => (S.jListe || []).find(a => a.id === S.jCur);
+// Prochain athlète que CE juge n'a pas encore noté (après l'index donné, puis depuis le début)
+function prochainANoter(apres) {
+  const l = S.jListe, i0 = l.findIndex(a => a.id === apres);
+  const libre = a => !a.absent && !a.maNote && !a.complet;
+  return (l.slice(i0 + 1).find(libre) || l.find(libre) || {}).id || null;
+}
+
+function allerA(id) {
+  const a = (S.jListe || []).find(x => x.id === id);
+  if (!a) return;
+  S.jCur = id; S.vueListe = false; S.sale = false; S.attendre = false;
+  S.etape = a.maNote ? 'recap' : 1;
+  S.figs = (a.maNote ? a.maNote.figures : a.figures).slice();
+  S.chrono = { marche: false, debut: 0, ecoule: a.maNote ? a.maNote.temps : 0 };
+  S.choix = {};
+  if (a.maNote) a.maNote.valeurs.forEach((v, k) => { S.choix[k] = v; });
+  S.jCle = null; rendreJuge(); window.scrollTo(0, 0);
+}
+
+function majJuge(e) {
+  if (S.jEp !== e.epreuve.id) return;
+  S.params = e.params; setDatalist('dlFig', e.params.figures);
+  S.jEpreuve = e.epreuve; S.jListe = e.athletes;
+  let a = athCur();
+  if (!a) {                                   // premier chargement (ou athlète supprimé)
+    const id = prochainANoter(null) || (e.athletes[0] || {}).id;
+    if (id) return allerA(id);
+  } else if (S.attendre && a.complet) {       // tout le jury a noté : on passe au suivant
+    const id = prochainANoter(a.id);
+    if (id) { toast('Tous les juges ont noté ✓', true); return allerA(id); }
+    S.attendre = false;
+  } else if (S.etape === 'recap' && !a.maNote) { S.etape = 1; }
+  a = athCur();
+  const cle = [S.vueListe, a && a.id, a && a.absent, a && a.nbNotes, a && !!a.maNote, S.etape, e.athletes.length, a && a.anecdotes.length].join('|');
+  const saisie = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (cle !== S.jCle && !saisie && !(S.sale && S.etape !== 'recap' && !S.vueListe)) { S.jCle = cle; rendreJuge(); }
+  else { const p = document.getElementById('progJ'); if (p && a) p.textContent = a.nbNotes + ' / ' + e.epreuve.nbJuges + ' juges'; }
+}
+
+function rendreJuge() {
+  const ep = S.jEpreuve, l = S.jListe || [];
+  let h = barre(ep.epreuve + (ep.phase === 'Unique' ? '' : ' · ' + ep.phase), nomJuge(), "vChoixEpreuve('juge')") + '<div class="wrap">';
+  if (!l.length) {
+    h += '<div class="attente"><div class="ico pulse">⏳</div><h1>Aucun inscrit</h1><p class="mut">Les athlètes apparaîtront ici dès leur inscription.</p></div>';
+    app.innerHTML = h + '</div>'; return;
+  }
+  if (S.vueListe) { app.innerHTML = h + listeJuge() + '</div>'; return; }
+
+  const a = athCur(), i = l.indexOf(a);
+  const reste = l.filter(x => !x.absent && !x.maNote).length;
+  h += '<div class="nav"><button ' + (i <= 0 ? 'disabled' : '') + ' onclick="allerA(\'' + (l[i - 1] || {}).id + '\')">‹ Préc.</button>'
+    + '<div class="mil"><button onclick="S.vueListe=true;S.jCle=null;rendreJuge()">☰ ' + (i + 1) + ' / ' + l.length + '</button></div>'
+    + '<button ' + (i >= l.length - 1 ? 'disabled' : '') + ' onclick="allerA(\'' + (l[i + 1] || {}).id + '\')">Suiv. ›</button></div>';
+  if (!reste) h += '<div class="bandeau">🏁 Tu as noté tous les athlètes. Tu peux encore revenir sur une note.</div>';
+
+  const chrono = estChrono(ep);
+  h += (!chrono && (S.etape === 1 || S.etape === 2) ? '<div class="etapes"><div class="on"></div><div class="' + (S.etape === 2 ? 'on' : '') + '"></div></div>'
+        + '<div class="mut">Étape ' + S.etape + ' sur 2 — ' + (S.etape === 1 ? 'Participation' : 'Notation') + (a.maNote ? ' · modification' : '') + '</div>' : '')
+    + '<div class="athlete"><div class="nom">' + esc(a.nom) + '<small>' + esc(a.prenom) + '</small></div>'
+    + '<div class="mut">' + infosAth(a) + (a.tardif ? ' · <span class="pill p-tardif">Ajout tardif</span>' : '') + '</div></div>';
+
+  h += blocAnecdotes(a);
+  if (a.absent) h += vueAbsent(a);
+  else if (S.etape === 'recap') h += vueRecap(a);
+  else if (chrono) h += vueChrono(a);
+  else h += S.etape === 1 ? etape1(a) : etape2(a);
+  app.innerHTML = h + '</div>';
+}
+
+function blocAnecdotes(a) {
+  const ouvert = S.aneOuvert === a.id;
+  return '<div class="ane">'
+    + a.anecdotes.map(x => '<div class="ane-l">💬 ' + esc(x) + '</div>').join('')
+    + (ouvert
+      ? '<textarea class="c" id="aneT" rows="2" maxlength="300" oninput="S.aneBrouillon=this.value" placeholder="ex. Premier concours, s\'entraîne depuis 2 ans, fan de parkour…">' + esc(S.aneBrouillon || '') + '</textarea>'
+        + '<div class="grille2" style="margin-top:6px"><button class="bs" style="margin:0" onclick="S.aneOuvert=null;S.jCle=null;rendreJuge()">Annuler</button>'
+        + '<button class="bs vert" style="margin:0" onclick="envoyerAnecdote()">Ajouter</button></div>'
+      : '<button class="ane-b" onclick="S.aneOuvert=\'' + a.id + '\';S.aneBrouillon=\'\';S.jCle=null;rendreJuge();document.getElementById(\'aneT\').focus()">+ Anecdote pour le speaker</button>')
+    + '</div>';
+}
+function envoyerAnecdote() {
+  const t = document.getElementById('aneT').value.trim();
+  if (!t) return toast('Écris l\'anecdote d\'abord.');
+  document.getElementById('aneT').blur();
+  srv('ajouterAnecdote', codeJ(), S.jEp, S.jCur, nomJuge(), t)
+    .then(e => { S.aneOuvert = null; S.jCle = null; toast('Anecdote envoyée au speaker', true); majJuge(e); })
+    .catch(erreur);
+}
+
+function listeJuge() {
+  const l = S.jListe;
+  return '<div class="ligne-h" style="align-items:center"><h1 class="t">Ordre de passage</h1>'
+    + '<button class="btn-l" onclick="S.vueListe=false;S.jCle=null;rendreJuge()">Fermer</button></div>'
+    + '<p class="mut">Touche un athlète pour y aller.</p><div class="carte liste-j">'
+    + l.map((a, k) => '<div class="ath' + (a.absent ? ' absent' : '') + (a.id === S.jCur ? ' cur' : '') + '" onclick="allerA(\'' + a.id + '\')">'
+      + '<div class="num">' + (k + 1) + '</div><div class="inf"><b>' + esc(a.nom) + '</b> ' + esc(a.prenom)
+      + '<div class="mut">' + infosAth(a) + '</div></div>'
+      + '<span class="etat-ico' + (a.maNote ? ' ok' : '') + '">' + (a.absent ? 'Absent' : a.maNote ? '✓ ' + (estChrono(S.jEpreuve) ? fmtT(a.maNote.temps) : a.maNote.total) : a.nbNotes + '/' + S.jEpreuve.nbJuges) + '</span></div>').join('')
+    + '</div>';
+}
+
+function vueAbsent(a) {
+  return '<div class="attente"><div class="ico">🚫</div><h1>Absent / forfait</h1>'
+    + '<p class="mut">Cet athlète ne sera pas classé.</p>'
+    + '<button class="bs vert" onclick="absent(false)">Il est là finalement</button>'
+    + (prochainANoter(a.id) ? '<button class="bp" style="margin-top:12px" onclick="allerA(prochainANoter(S.jCur))">Athlète suivant →</button>' : '') + '</div>';
+}
+
+function vueRecap(a) {
+  const p = S.params, n = a.maNote, nb = S.jEpreuve.nbJuges, suiv = prochainANoter(a.id);
+  const bloc = estChrono(S.jEpreuve)
+    ? '<div class="carte" style="margin-top:14px"><div class="ligne-h" style="align-items:center"><b>✓ Ton temps</b><span style="font-family:var(--titre);font-size:40px;color:var(--vert)">' + fmtT(n.temps) + '</span></div></div>'
+    : null;
+  return (bloc || '<div class="carte" style="margin-top:14px"><div class="ligne-h"><b>✓ Ta note</b><div><span style="font-family:var(--titre);font-size:34px;color:var(--vert)">'
+    + n.total + '</span> <span class="mut">/ ' + (p.max * p.criteres.length) + '</span></div></div>'
+    + '<div class="recap">' + p.criteres.map((c, k) => '<span>' + esc(c) + '</span><b>' + n.valeurs[k] + '</b>').join('') + '</div>'
+    + '<div class="tags">' + n.figures.map((f, k) => '<span>' + (k + 1) + '. ' + esc(f) + '</span>').join('') + '</div></div>')
+    + '<div class="center"><div class="points">' + Array.from({ length: nb }, (x, k) => '<i class="' + (k < a.nbNotes ? 'on' : '') + '"></i>').join('') + '</div>'
+    + '<p class="mut" id="progJ">' + a.nbNotes + ' / ' + nb + ' juges</p>'
+    + (a.complet ? '' : '<p class="mut">En attente des autres juges…</p>') + '</div>'
+    + '<button class="bs" onclick="modifier()">✎ Modifier ma note</button>'
+    + (suiv ? '<div class="bas"><div><button class="bp" onclick="allerA(prochainANoter(S.jCur))">Athlète suivant →</button></div></div>' : '');
+}
+
+/* ---------- Chronomètre (speed run) ---------- */
+function tempsChrono() { const c = S.chrono; return c.marche ? (performance.now() - c.debut) / 1000 : c.ecoule; }
+function vueChrono(a) {
+  const c = S.chrono;
+  let h = '<div class="cadran" id="cadran">' + fmtT(tempsChrono()) + '</div>'
+    + (c.marche ? '<button class="bstart stop" onclick="chronoStop()">STOP</button>'
+                : '<button class="bstart" onclick="chronoGo()">' + (c.ecoule ? '↺ Nouveau départ' : 'DÉPART') + '</button>')
+    + '<label class="l">Temps retenu (secondes) — modifiable</label>'
+    + '<input class="c" id="tManu" inputmode="decimal" placeholder="ex. 12,34" style="font-size:22px;text-align:center" value="'
+    + (c.ecoule && !c.marche ? c.ecoule.toFixed(2).replace('.', ',') : '') + '" oninput="S.sale=true"' + (c.marche ? ' disabled' : '') + '>';
+  if (!a.maNote && !a.nbNotes && !c.marche) h += '<button class="bs rouge" data-l="Absent / forfait" onclick="absentConfirme(this)">Absent / forfait</button>';
+  if (a.maNote && !c.marche) h += '<button class="bs" onclick="allerA(S.jCur)">Annuler la modification</button>';
+  return h + '<div class="bas"><div><button class="bp" ' + (c.marche || S.envoi ? 'disabled' : '') + ' onclick="validerTemps()">'
+    + (S.envoi ? 'Envoi…' : a.maNote ? 'Enregistrer le nouveau temps' : 'Valider le temps') + '</button></div></div>';
+}
+function chronoGo() {
+  S.chrono = { marche: true, debut: performance.now(), ecoule: 0 }; S.sale = true; S.jCle = null; rendreJuge();
+  const tic = () => { if (!S.chrono.marche) return; const el = document.getElementById('cadran'); if (el) el.textContent = fmtT(tempsChrono()); requestAnimationFrame(tic); };
+  requestAnimationFrame(tic);
+}
+function chronoStop() {
+  S.chrono = { marche: false, debut: 0, ecoule: Math.round(tempsChrono() * 100) / 100 }; S.jCle = null; rendreJuge();
+}
+function validerTemps() {
+  const t = Number(String(document.getElementById('tManu').value).replace(',', '.').trim());
+  if (!(t > 0)) return toast('Lance le chrono ou saisis un temps.');
+  S.chrono.ecoule = t; envoyerNote([t]);
+}
+
+function modifier() { S.etape = 1; S.sale = false; S.jCle = null; S.chrono = { marche: false, debut: 0, ecoule: (athCur().maNote || {}).temps || 0 }; rendreJuge(); }
+
+function etape1(a) {
+  let h = '<h2 class="t">Figures <em>annoncées</em></h2><p class="mut" style="margin-top:-4px">Vérifie et corrige si besoin avant le passage.</p>';
+  for (let k = 0; k < S.params.nbFigures; k++) {
+    h += '<div class="fig"><div class="n">' + (k + 1) + '</div><input class="c" list="dlFig" autocomplete="off" placeholder="Figure ' + (k + 1) + '" value="'
+      + esc(S.figs[k] || '') + '" oninput="S.figs[' + k + ']=this.value;S.sale=true"></div>';
+  }
+  if (!a.maNote && !a.nbNotes) h += '<button class="bs rouge" data-l="Absent / forfait" onclick="absentConfirme(this)">Absent / forfait</button>';
+  if (a.maNote) h += '<button class="bs" onclick="S.etape=\'recap\';S.jCle=null;S.sale=false;allerA(S.jCur)">Annuler la modification</button>';
+  return h + '<div class="bas"><div><button class="bp" onclick="validerParticipation()">Valider participation & figures →</button></div></div>';
+}
+
+function validerParticipation() {
+  const vides = S.params.nbFigures - S.figs.filter(f => String(f || '').trim()).length;
+  if (vides) return toast('Il manque ' + vides + ' figure(s).');
+  S.etape = 2; S.jCle = null; rendreJuge(); window.scrollTo(0, 0);
+}
+
+function absentConfirme(el) { deuxFois('abs', el, 'Confirmer : absent ?', () => absent(true)); }
+function absent(oui) {
+  S.envoi = true;
+  srv('marquerAbsent', codeJ(), S.jEp, S.jCur, nomJuge(), oui)
+    .then(e => { S.envoi = false; S.jCle = null; majJuge(e); allerA(S.jCur); toast(oui ? 'Marqué absent' : 'Remis dans la liste', true); })
+    .catch(err => { S.envoi = false; erreur(err); });
+}
+
+function etape2(a) {
+  const p = S.params;
+  let h = '<div class="tags">' + S.figs.map((f, k) => '<span>' + (k + 1) + '. ' + esc(f) + '</span>').join('') + '</div>';
+  p.criteres.forEach((c, k) => {
+    h += '<div class="crit"><div class="ttl">' + esc(c) + '<span>' + (S.choix[k] != null ? S.choix[k] : '–') + '</span></div><div class="chips">';
+    for (let v = 0; v <= p.max; v++) h += '<button class="chip' + (S.choix[k] === v ? ' on' : '') + '" onclick="noter(' + k + ',' + v + ')">' + v + '</button>';
+    h += '</div></div>';
+  });
+  const n = Object.keys(S.choix).length, tot = Object.values(S.choix).reduce((x, y) => x + y, 0);
+  h += '<div class="total"><span class="mut">Total</span><div><b>' + tot + '</b> <span class="mut">/ ' + (p.max * p.criteres.length) + '</span></div></div>'
+    + '<button class="bs" onclick="S.etape=1;S.jCle=null;rendreJuge()">← Revenir aux figures</button>';
+  const lib = S.envoi ? 'Envoi…' : n < p.criteres.length ? 'Note ' + n + ' / ' + p.criteres.length + ' critères'
+    : a.maNote ? 'Enregistrer la modification' : 'Valider la note';
+  return h + '<div class="bas"><div><button class="bp" ' + (n < p.criteres.length || S.envoi ? 'disabled' : '') + ' onclick="envoyerNote()">' + lib + '</button></div></div>';
+}
+
+function noter(k, v) {
+  if (S.envoi) return;
+  const y = window.scrollY; S.choix[k] = v; S.sale = true; S.jCle = null; rendreJuge(); window.scrollTo(0, y);
+}
+
+function envoyerNote(valeursForcees) {
+  S.envoi = true; rendreJuge();
+  const vals = valeursForcees || S.params.criteres.map((c, k) => S.choix[k]);
+  const j = lsGet('bam_juge') || {}, modif = !!(athCur() || {}).maNote;
+  srv('envoyerNote', codeJ(), S.jEp, S.jCur, nomJuge(), j.date, S.figs, vals)
+    .then(e => {
+      S.envoi = false; S.sale = false; S.etape = 'recap'; S.attendre = !modif; S.jCle = null;
+      if (modif) toast('Note modifiée', true);
+      majJuge(e); window.scrollTo(0, 0);
+    })
+    .catch(err => { S.envoi = false; S.jCle = null; erreur(err); rendreJuge(); });
+}
+
+/* =============================================================
+ * SPEAKER
+ * ============================================================= */
+const codeS = () => lsGet('bam_code_speaker');
+
+function vSpeaker(epId) {
+  stopPoll();
+  Object.assign(S, { sEp: epId, sSuivre: true, sCur: null, sData: null });
+  occupe(1); let premier = true;
+  const fin1 = () => { if (premier) { premier = false; occupe(-1); } };
+  const charger = () => srvQ('speaker', codeS(), epId).then(d => { fin1();
+    if (S.sEp !== epId) return;
+    const avant = JSON.stringify([S.sData && S.sData.enPiste, S.sData && S.sData.athletes]);
+    S.sData = d;
+    if (S.sSuivre || !d.athletes.some(a => a.id === S.sCur)) S.sCur = d.enPiste || (d.athletes[0] || {}).id;
+    if (avant !== JSON.stringify([d.enPiste, d.athletes]) || !document.getElementById('spk')) rendreSpeaker();
+  }).catch(e => { fin1(); erreur(e); if (/Code/.test(e.message)) { stopPoll(); vAccueil(); } });
+  charger(); S.poll = setInterval(charger, 3000);
+}
+
+function spAller(id) { S.sCur = id; S.sSuivre = id === S.sData.enPiste; rendreSpeaker(); window.scrollTo(0, 0); }
+function spDirect() { S.sSuivre = true; S.sCur = S.sData.enPiste || S.sCur; rendreSpeaker(); window.scrollTo(0, 0); }
+
+function rendreSpeaker() {
+  const d = S.sData, ep = d.epreuve, l = d.athletes;
+  let h = barre(ep.epreuve + (ep.phase === 'Unique' ? '' : ' · ' + ep.phase), ep.evenement + ' · ' + dateFr(ep.date), "vChoixEpreuve('speaker')") + '<div class="wrap large" id="spk">';
+  if (!l.length) { app.innerHTML = h + '<div class="vide">Aucun inscrit pour le moment.</div></div>'; return; }
+  const a = l.find(x => x.id === S.sCur) || l[0], i = l.indexOf(a);
+  const direct = a.id === d.enPiste;
+  const suiv = l.slice(i + 1).find(x => !x.absent && !x.complet);
+
+  h += '<div class="nav"><button ' + (i <= 0 ? 'disabled' : '') + ' onclick="spAller(\'' + (l[i - 1] || {}).id + '\')">‹</button>'
+    + '<div class="mil">' + (direct ? '<span class="live">EN PISTE · DIRECT</span>'
+        : '<button onclick="spDirect()" style="border-color:var(--vert);color:var(--vert)">● Revenir au direct</button>') + '</div>'
+    + '<button ' + (i >= l.length - 1 ? 'disabled' : '') + ' onclick="spAller(\'' + (l[i + 1] || {}).id + '\')">›</button></div>'
+    + '<div class="mut">Passage ' + (i + 1) + ' / ' + l.length + (a.absent ? ' · <span class="pill p-absent">Absent</span>' : a.complet ? ' · ✓ noté' : '')
+    + (a.tardif ? ' · <span class="pill p-tardif">Ajout tardif</span>' : '') + '</div>'
+    + '<div class="sp-nom"><span class="pr">' + esc(a.prenom) + '</span><span class="nm">' + esc(a.nom) + '</span></div>'
+    + '<div class="sp-info">' + (a.age ? esc(a.age) + ' ans' : '') + (a.sexe ? ' · ' + esc(a.sexe) : '') + ' · ' + esc(a.categorie) + '</div>'
+    + (estChrono(ep) ? '<div class="bandeau" style="font-size:18px;margin-top:18px">⏱ Speed run — chronométré</div>'
+       : '<ol class="sp-figs">' + a.figures.map(f => '<li>' + (f ? esc(f) : '<span class="mut">—</span>') + '</li>').join('') + '</ol>')
+    + (a.anecdotes.length ? '<div class="sp-ane"><div class="phase">Anecdotes</div>' + a.anecdotes.map(x => '<p>💬 ' + esc(x) + '</p>').join('') + '</div>' : '');
+
+  if (suiv) {
+    h += '<div class="carte sp-suiv" style="margin-top:22px"><div class="mut">À suivre</div>'
+      + '<div style="font-weight:800;font-size:20px;margin:4px 0"><span style="color:var(--vert)">' + esc(suiv.prenom) + '</span> ' + esc(suiv.nom)
+      + ' <span class="mut">· ' + infosAth(suiv) + '</span></div>'
+      + (estChrono(ep) ? '' : '<ol class="sp-figs">' + suiv.figures.map(f => '<li>' + esc(f || '—') + '</li>').join('') + '</ol>') + '</div>';
+  }
+  h += '<h2 class="t">Ordre de passage</h2><div class="carte liste-j">'
+    + l.map((x, k) => '<div class="ath' + (x.absent ? ' absent' : '') + (x.id === a.id ? ' cur' : '') + '" onclick="spAller(\'' + x.id + '\')">'
+      + '<div class="num">' + (k + 1) + '</div><div class="inf"><b>' + esc(x.nom) + '</b> ' + esc(x.prenom) + (x.anecdotes.length ? ' 💬' + x.anecdotes.length : '') + '<div class="mut">' + infosAth(x) + '</div></div>'
+      + ((t => t ? '<span class="etat-ico' + (x.complet ? ' ok' : '') + '">' + t + '</span>' : '')(x.absent ? 'Absent' : x.complet ? '✓' : x.id === d.enPiste ? '● piste' : '')) + '</div>').join('')
+    + '</div>';
+  app.innerHTML = h + '</div>';
+}
+
+/* =============================================================
+ * INSCRIPTIONS
+ * ============================================================= */
+function codeI() { return lsGet('bam_code_inscriptions'); }
+
+function vInscListe() {
+  stopPoll();
+  srv('listeEpreuves').then(l => {
+    setDatalist('dlEv', Array.from(new Set(l.map(e => e.evenement))));
+    setDatalist('dlEp', Array.from(new Set(l.map(e => e.epreuve))));
+    S.nFormat = S.nFormat || 'Qualif + finale'; S.nType = S.nType || 'Notation';
+    let h = barre(ESPACES.inscriptions, 'Épreuves') + '<div class="wrap"><h1 class="t">Épreuves</h1>'
+      + '<p class="mut" style="margin-top:0">1. Crée l\'épreuve · 2. Touche-la pour inscrire les athlètes.</p>'
+      + '<button class="bp" id="bNew" style="display:' + (l.length ? 'block' : 'none') + '" onclick="document.getElementById(\'fNew\').style.display=\'block\';this.style.display=\'none\'">+ Nouvelle épreuve</button>'
+      + '<div class="carte" id="fNew" style="display:' + (l.length ? 'none' : 'block') + '"><h2 class="t" style="margin-top:4px">Nouvelle épreuve</h2>'
+      + '<label class="l">Événement</label><input class="c" id="nEv" list="dlEv" placeholder="ex. Open BAM Hiver">'
+      + '<div class="grille2"><div><label class="l">Épreuve</label><input class="c" id="nEp" list="dlEp" placeholder="ex. Freestyle"></div>'
+      + '<div><label class="l">Date</label><input class="c" type="date" id="nDate" value="' + aujourdhui() + '"></div></div>'
+      + '<label class="l">Format</label>' + seg('nFormat', ['Qualif + finale', 'Épreuve unique'], "document.getElementById('blocF').style.display=S.nFormat==='Épreuve unique'?'none':'block'")
+      + '<div id="blocF" style="display:' + (S.nFormat === 'Épreuve unique' ? 'none' : 'block') + '"><label class="l">Finalistes par catégorie</label>'
+      + '<input class="c" type="number" id="nF" min="1" max="100" value="8" inputmode="numeric">'
+      + '<p class="mut" style="font-size:12px">Les jeunes s\'inscrivent une seule fois. À la fin des qualifs, les meilleurs de chaque catégorie (filles et garçons séparés) passent tout seuls en finale.</p></div>'
+      + '<label class="l">Type d\'épreuve</label>' + seg('nType', ['Notation', 'Chrono'])
+      + '<p class="mut" style="font-size:12px">Notation : figures + critères (freestyle) · Chrono : chronomètre (speed run, le plus rapide gagne).</p>'
+      + '<label class="l">Nombre de juges</label><input class="c" type="number" id="nJ" min="1" max="10" value="3" inputmode="numeric">'
+      + '<div style="margin-top:16px"><button class="bp" onclick="creerEpreuve()">Créer l\'épreuve</button></div></div>';
+    const finales = {}; l.filter(e => e.phase === 'Finale').forEach(e => { finales[e.qualifId] = e; });
+    const aInscrire = l.filter(e => e.phase !== 'Finale' || !e.qualifId);
+    if (aInscrire.length) h += '<h2 class="t">Inscrire dans une épreuve</h2>' + aInscrire.map(e => carteEpreuve(e, "vInscDetail('" + e.id + "')")
+      + (finales[e.id] ? '<button class="carte clic" style="margin-top:-8px;padding:10px 16px;border-style:dashed" onclick="vInscDetail(\'' + finales[e.id].id + '\')">'
+        + '<span class="mut">↳ Finale · ' + finales[e.id].nbInscrits + ' finaliste(s) · ' + esc(finales[e.id].statut) + '</span></button>' : '')).join('');
+    app.innerHTML = h + '</div>';
+  }).catch(erreur);
+}
+
+// Sélecteur à deux boutons ; la valeur est gardée dans S[cle]
+function seg(cle, options, apres) {
+  return '<div class="seg">' + options.map(o => '<button type="button" class="' + (S[cle] === o ? 'on' : '') + '" onclick="S.' + cle + '=\'' + o.replace(/'/g, "\\'") + '\';'
+    + '[...this.parentNode.children].forEach(b=>b.classList.toggle(\'on\',b===this));' + (apres || '') + '">' + o + '</button>').join('') + '</div>';
+}
+
+function creerEpreuve() {
+  const d = { evenement: document.getElementById('nEv').value, epreuve: document.getElementById('nEp').value,
+              date: document.getElementById('nDate').value, type: S.nType, nbJuges: document.getElementById('nJ').value,
+              format: S.nFormat === 'Épreuve unique' ? 'unique' : 'finale', nbFinalistes: document.getElementById('nF').value };
+  srv('creerEpreuve', codeI(), d).then(id => { toast('Épreuve créée', true); vInscDetail(id); }).catch(erreur);
+}
+
+function vInscDetail(id) {
+  stopPoll();
+  S.iEp = id; S.edit = null;
+  srv('detailEpreuve', codeI(), id).then(rendreInsc).catch(erreur);
+}
+
+function formAthlete(a) {
+  a = a || { figures: [] };
+  S.aSexe = a.sexe || null;
+  let h = '<div class="carte" id="fAth"><h2 class="t" style="margin-top:4px">' + (a.id ? 'Modifier l\'athlète' : 'Ajouter un athlète') + '</h2>'
+    + '<div class="grille2"><div><label class="l">Nom</label><input class="c" id="aN" value="' + esc(a.nom) + '"></div>'
+    + '<div><label class="l">Prénom</label><input class="c" id="aP" value="' + esc(a.prenom) + '"></div></div>'
+    + '<label class="l">Sexe</label>' + seg('aSexe', S.params.sexes || ['Fille', 'Garçon'])
+    + '<div class="grille2"><div><label class="l">Âge</label><input class="c" id="aA" type="number" inputmode="numeric" value="' + esc(a.age) + '" oninput="ageVersCategorie(this.value)"></div>'
+    + '<div><label class="l">Catégorie</label><input class="c" id="aC" list="dlCat" value="' + esc(a.categorie === 'Sans catégorie' ? '' : a.categorie) + '" placeholder="ex. U12"></div></div>'
+    + (S.iChrono ? '' : '<label class="l">Figures annoncées</label>');
+  for (let k = 0; k < (S.iChrono ? 0 : S.params.nbFigures); k++) {
+    h += '<div class="fig"><div class="n">' + (k + 1) + '</div><input class="c aF" list="dlFig" autocomplete="off" placeholder="Figure ' + (k + 1) + '" value="' + esc(a.figures[k] || '') + '"></div>';
+  }
+  h += '<label class="l">Anecdote pour le speaker' + (a.id ? ' (ajoutée aux précédentes)' : '') + '</label>'
+    + (a.anecdotes || []).map(x => '<div class="ane-l">💬 ' + esc(x) + '</div>').join('')
+    + '<textarea class="c" id="aAne" rows="2" maxlength="300" style="border-color:var(--ligne)" placeholder="ex. Premier concours, 3e l\'an dernier, fan de parkour…"></textarea>';
+  h += '<div style="margin-top:14px"><button class="bp" onclick="enregistrerAthlete()">' + (a.id ? 'Enregistrer' : 'Ajouter l\'athlète') + '</button></div>';
+  if (a.id) h += '<button class="bs" onclick="S.edit=null;rendreInsc(S.iDet)">Annuler</button>';
+  return h + '</div>';
+}
+
+// Remplit la catégorie d'après l'âge (tant qu'elle n'a pas été changée à la main)
+function ageVersCategorie(age) {
+  const c = document.getElementById('aC'), n = Number(age);
+  if (!c || (c.value && c.value !== c.dataset.auto)) return;
+  const cat = age === '' || isNaN(n) ? null : (S.params.categories || []).find(x => n >= x.min && n <= x.max);
+  c.value = cat ? cat.nom : ''; c.dataset.auto = c.value;
+}
+
+function rendreInsc(d) {
+  S.iDet = d; S.params = d.params; S.iChrono = estChrono(d.epreuve); setDatalist('dlFig', d.params.figures);
+  setDatalist('dlCat', Array.from(new Set((d.params.categories || []).map(c => c.nom).concat(d.athletes.map(a => a.categorie).filter(c => c !== 'Sans catégorie')))));
+  const ep = d.epreuve;
+  let h = barre(ep.epreuve + (ep.phase === 'Unique' ? '' : ' · ' + ep.phase), ep.evenement + ' · ' + dateFr(ep.date), 'vInscListe()') + '<div class="wrap">'
+    + '<div class="ligne-h" style="align-items:center"><div><div class="phase">' + (ep.phase === 'Unique' ? '' : esc(ep.phase)) + '&nbsp;</div><h1 class="t" style="margin-top:0">' + esc(ep.epreuve) + '</h1></div>'
+    + pill(ep.statut) + '</div>'
+    + '<div class="mut">' + esc(ep.evenement) + ' · ' + dateFr(ep.date) + ' · ' + ep.nbJuges + (S.iChrono ? ' chronométreur(s) · ⏱ Chrono' : ' juges') + '</div>';
+  if (ep.statut !== 'À venir') h += '<div class="bandeau">L\'épreuve a commencé : les nouveaux inscrits passent en fin de liste.</div>';
+  const estFinale = !!d.qualif;
+  if (estFinale) {
+    h += '<div class="bandeau">' + (d.athletes.length
+      ? '🏆 Finalistes reportés depuis la qualification (' + d.qualif.nbFinalistes + ' par catégorie). Tu peux modifier leurs figures : touche « Modifier ».'
+      : '⏳ Les finalistes arriveront ici tout seuls à la fin des qualifications (' + d.qualif.nbFinalistes + ' par catégorie).') + '</div>'
+      + '<button class="bs" onclick="vInscDetail(\'' + d.qualif.id + '\')">← Voir la qualification</button>';
+    if (S.edit) h += formAthlete(d.athletes.find(a => a.id === S.edit));
+  } else {
+    h += formAthlete(S.edit ? d.athletes.find(a => a.id === S.edit) : null);
+  }
+
+  h += '<h2 class="t">Ordre de passage <em>' + d.athletes.length + '</em></h2><p class="mut" style="margin-top:-4px">Trié par nom de famille, puis les ajouts tardifs.</p>'
+    + '<div class="carte">' + (d.athletes.length ? d.athletes.map((a, k) =>
+        '<div class="ath' + (a.absent ? ' absent' : '') + '"><div class="num">' + (k + 1) + '</div><div class="inf"><b>' + esc(a.nom) + '</b> ' + esc(a.prenom)
+        + (a.absent ? ' <span class="pill p-absent">Absent</span>' : '') + (a.tardif ? ' <span class="pill p-tardif">Tardif</span>' : '')
+        + (a.complet ? ' <span class="pill p-encours">Noté</span>' : '')
+        + '<div class="mut">' + infosAth(a) + '</div>'
+        + (a.anecdotes.length ? ' <span class="pill p-tardif">💬 ' + a.anecdotes.length + '</span>' : '')
+        + (S.iChrono ? '' : '<div class="mut" style="font-size:12px;margin-top:3px">' + (a.figures.filter(f => f).map(esc).join(' · ') || '<i>Figures non renseignées</i>') + '</div>') + '</div>'
+        + '<div class="act"><button onclick="S.edit=\'' + a.id + '\';rendreInsc(S.iDet);window.scrollTo(0,0)">Modifier</button>'
+        + (a.nbNotes ? '' : '<button data-l="✕" onclick="supprimer(this,\'' + a.id + '\')">✕</button>') + '</div>'
+        + '</div>').join('') : '<div class="vide">Aucun inscrit pour le moment.</div>') + '</div>';
+
+  const manque = S.iChrono ? 0 : d.athletes.filter(a => a.figures.filter(f => f).length < S.params.nbFigures).length;
+  if (manque) h += '<p class="mut">⚠️ ' + manque + ' athlète(s) sans leurs ' + S.params.nbFigures + ' figures.</p>';
+
+  if (d.finale) {
+    const f = d.finale;
+    h += '<div class="carte" style="margin-top:16px"><h2 class="t" style="margin-top:2px"><em>Finale</em></h2>'
+      + '<p class="mut">Les ' + ep.nbFinalistes + ' premiers de chaque catégorie (filles et garçons séparés) passent en finale <b>tout seuls</b> dès que la qualification est terminée. Personne à réinscrire.</p>'
+      + '<p class="mut">' + (f.nbInscrits ? '✅ ' + f.nbInscrits + ' finaliste(s) en finale · ' + esc(f.statut) : 'Pas encore de finalistes.') + '</p>'
+      + (f.statut === 'À venir' && d.nbClasses > 0
+        ? '<button class="bs vert" onclick="reporter()">' + (f.nbInscrits ? '↻ Mettre à jour les finalistes' : 'Envoyer les finalistes maintenant') + '</button>'
+          + (ep.statut !== 'Terminée' ? '<p class="mut" style="font-size:12px">⚠️ La qualification n\'est pas finie : seuls les athlètes déjà notés comptent.</p>' : '')
+        : '')
+      + '<button class="bs" onclick="vInscDetail(\'' + f.id + '\')">Voir la finale →</button></div>';
+  }
+  app.innerHTML = h + '</div>';
+}
+
+function enregistrerAthlete() {
+  const a = { id: S.edit, nom: document.getElementById('aN').value, prenom: document.getElementById('aP').value, sexe: S.aSexe,
+              age: document.getElementById('aA').value, categorie: document.getElementById('aC').value,
+              figures: [...document.querySelectorAll('.aF')].map(i => i.value), anecdote: document.getElementById('aAne').value };
+  srv('enregistrerAthlete', codeI(), S.iEp, a).then(d => {
+    toast(S.edit ? 'Athlète modifié' : 'Athlète ajouté', true); S.edit = null; rendreInsc(d);
+    const n = document.getElementById('aN'); if (n) n.focus();
+  }).catch(erreur);
+}
+function supprimer(el, id) { deuxFois('sup' + id, el, 'Sûr ?', () => srv('supprimerAthlete', codeI(), S.iEp, id).then(rendreInsc).catch(erreur)); }
+function reporter() {
+  srv('reporterFinalistes', codeI(), S.iEp)
+    .then(d => { toast(d.reportes + ' finaliste(s) envoyé(s) en finale', true); rendreInsc(d); }).catch(erreur);
+}
+
+/* =============================================================
+ * RÉSULTATS (page publique)
+ * ============================================================= */
+function vResultats() {
+  stopPoll();
+  const charger = (q) => (q ? srvQ : srv)('resultats').then(rendreResultats).catch(() => {});
+  charger(); S.poll = setInterval(() => charger(true), 15000);
+}
+
+function rendreResultats(r, force) {
+  const empreinte = JSON.stringify(r.epreuves) + '|' + S.resSel;
+  if (!force && empreinte === S.resEmpreinte && document.getElementById('maj')) {
+    document.getElementById('maj').textContent = 'Mis à jour à ' + new Date(r.maj).toLocaleTimeString('fr-FR') + ' · actualisation automatique';
+    return;
+  }
+  S.resEmpreinte = empreinte;
+  S.res = r;
+  const eps = r.epreuves;
+  const cle = e => e.evenement + '|' + e.epreuve + '|' + e.phase + '|' + e.date;
+  if (!S.resSel || !eps.some(e => cle(e) === S.resSel)) {
+    const enCours = eps.find(e => e.statut === 'En cours') || eps[0];
+    S.resSel = enCours ? cle(enCours) : null;
+  }
+  const sel = eps.find(e => cle(e) === S.resSel);
+  let h = '<div class="pub"><div class="pub-tete"><div><div><div class="marque">BAM</div><div class="lbl">Résultats</div></div>'
+    + '<div style="text-align:right"><span class="direct">EN DIRECT</span>'
+    + (MODE === 'public' ? '' : '<br><button class="btn-l" style="margin-top:8px" onclick="vAccueil()">Accueil</button>') + '</div></div></div>'
+    + '<div class="wrap">';
+  if (!eps.length) h += '<div class="vide">Les résultats apparaîtront ici dès le début de la compétition.</div>';
+  else {
+    h += '<div class="onglets">' + eps.map(e => '<button class="' + (cle(e) === S.resSel ? 'on' : '') + '" onclick="S.resSel=decodeURIComponent(\'' + encodeURIComponent(cle(e)) + '\');rendreResultats(S.res,true)">'
+      + (estChrono(e) ? '⏱ ' : '') + esc(e.epreuve) + (e.phase === 'Unique' ? '' : '<small>' + (e.phase === 'Finale' ? 'FINALE' : 'QUALIF') + '</small>') + '</button>').join('') + '</div>';
+    h += '<div class="phase" style="margin-top:14px;color:var(--vert2)">' + (sel.phase === 'Unique' ? '' : esc(sel.phase)) + (sel.statut === 'En cours' ? ' · en cours' : '') + '</div>'
+      + '<h2 class="ep" style="margin-top:0">' + esc(sel.epreuve) + '</h2><div style="color:#777;font-size:14px">' + esc(sel.evenement) + ' · ' + dateFr(sel.date) + '</div>';
+    if (!sel.categories.length) h += '<div class="vide">Pas encore de note pour cette épreuve.</div>';
+    sel.categories.forEach(c => {
+      h += '<div class="cat"><h3>' + esc(c.nom) + '</h3>' + c.classement.map(x =>
+        '<div class="rg' + (x.rang <= 3 ? ' top' + x.rang : '') + '"><div class="r">' + x.rang + '</div>'
+        + '<div class="q"><b>' + esc(x.nom) + '</b> ' + esc(x.prenom) + '</div>'
+        + '<div class="s">' + (estChrono(sel) ? fmtT(x.note) : String(x.note).replace('.', ',') + '<small>/ ' + r.max + '</small>') + '</div></div>').join('') + '</div>';
+    });
+  }
+  h += '<p id="maj" style="color:#999;font-size:12px;text-align:center;margin-top:18px">Mis à jour à ' + new Date(r.maj).toLocaleTimeString('fr-FR') + ' · actualisation automatique</p></div></div>';
+  app.innerHTML = h;
+}
+
+/* ---------- Démarrage ---------- */
+if (MODE === 'public') vResultats(); else vAccueil();
+
+</script>
+</body>
+</html>
