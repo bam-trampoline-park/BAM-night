@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BAM Night</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BAM Night">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+  html, body { margin:0; height:100%; background:#000; color:#fff; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:#000; }
+  /* Bandeau d'installation : affiché seulement dans le navigateur, jamais dans l'app installée */
+  #install { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:10;
+             display:none; align-items:center; gap:12px; padding:12px 14px; border-radius:16px;
+             background:#111; border:1px solid #2a2a2a; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #install img { width:44px; height:44px; border-radius:10px; flex:none; }
+  #install .t { flex:1; font-size:14px; line-height:1.3; }
+  #install .t b { display:block; font-size:15px; }
+  #install button { border:0; border-radius:10px; padding:10px 14px; font-weight:800; font-size:14px; background:#22E36B; color:#000; }
+  #install .x { background:none; color:#888; padding:6px; font-size:20px; }
+</style>
+</head>
+<body>
+<iframe src="https://script.google.com/macros/s/AKfycby6zC-EsP-AJzRCyeU0WErXTzslsqp1KfwgLFfu75z79AB3YJY6aWDb4rXo5qX1cSVc/exec"
+        allow="clipboard-write" title="BAM Night"></iframe>
+
+<div id="install">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>Installer BAM Night</b><span id="aide">Ajoute l'app sur ton écran d'accueil.</span></div>
+  <button id="go">Installer</button>
+  <button class="x" id="ferme" aria-label="Fermer">×</button>
+</div>
+
+<script>
+{
+  const bandeau = document.getElementById('install'), go = document.getElementById('go'), aide = document.getElementById('aide');
+  const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let ferme = false; try { ferme = sessionStorage.getItem('bamFerme') === '1'; } catch (e) {}
+  let invite = null;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // Android, ordinateur : le navigateur propose l'installation en un clic
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); invite = e;
+    if (!installee && !ferme) bandeau.style.display = 'flex';
+  });
+  go.onclick = async () => {
+    if (invite) { invite.prompt(); await invite.userChoice; invite = null; bandeau.style.display = 'none'; return; }
+    // iPhone / iPad : pas de bouton automatique, on explique le geste
+    aide.textContent = 'Touche le bouton Partager (carré avec une flèche), puis « Sur l\'écran d\'accueil ».';
+    go.style.display = 'none';
+  };
+  document.getElementById('ferme').onclick = () => {
+    bandeau.style.display = 'none'; try { sessionStorage.setItem('bamFerme', '1'); } catch (e) {}
+  };
+  // iPhone : pas d'évènement d'installation, on montre le bandeau après un court délai
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (ios && !installee && !ferme) setTimeout(() => { bandeau.style.display = 'flex'; }, 1500);
+  addEventListener('appinstalled', () => { bandeau.style.display = 'none'; });
+}
+</script>
+</body>
+</html>
